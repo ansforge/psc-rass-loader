@@ -69,6 +69,9 @@ public class Runner {
     @Autowired
     private MessageProducer messageProducer;
 
+    @Autowired
+    private StructureIndexTrigger structureIndexTrigger;
+
     @Value("${enable.scheduler:true}")
     private boolean enabled;
 
@@ -226,6 +229,9 @@ public class Runner {
                 customMetrics.setStageMetric(Stage.UPLOAD_CHANGES_FINISHED);
                 emailService.sendMail(EmailTemplate.TRIGGER_EXTRACT_FAILED);
             }
+
+            // Rebuild the structure index (API PM) from the data just loaded; never blocks the end of the load
+            structureIndexTrigger.triggerRebuild();
 
             // Cleanup
             processRegistry.unregister(process.getId());
